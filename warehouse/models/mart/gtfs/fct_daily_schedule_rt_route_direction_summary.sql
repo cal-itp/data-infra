@@ -9,7 +9,7 @@ WITH schedule_rt_trips AS (
     SELECT
         *,
         {{ generate_time_of_day_hours('time_of_day') }} AS n_hours,
-    FROM {{ ref('fct_daily_scheduled_rt_trips') }}
+    FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.fct_daily_scheduled_rt_trips2`--{{ ref('fct_daily_scheduled_rt_trips') }}
     WHERE in_rt_only IS FALSE -- remove rows in full outer join that don't have schedule
 ),
 
@@ -22,7 +22,7 @@ dim_provider_gtfs_data AS (
         _valid_from_service_date,
         _valid_to_service_date,
 
-    FROM {{ ref('dim_provider_gtfs_data') }}
+    FROM `cal-itp-data-infra.mart_transit_database.dim_provider_gtfs_data`--{{ ref('dim_provider_gtfs_data') }}
     GROUP BY 1, 4, 5
 ),
 
@@ -180,7 +180,11 @@ schedule_with_quartet AS (
         dim_provider_gtfs_data._valid_to_service_date,
 
     FROM schedule_aggregation
-    INNER JOIN common_shape USING (service_date, feed_key, route_id, direction_id)
+    INNER JOIN common_shape
+        ON schedule_aggregation.service_date = common_shape.service_date
+        AND schedule_aggregation.feed_key = common_shape.feed_key
+        AND schedule_aggregation.route_id = common_shape.route_id
+        AND COALESCE(schedule_aggregation.direction_id, -1) = COALESCE(common_shape.direction_id, -1)
     INNER JOIN dim_provider_gtfs_data
         ON schedule_aggregation.schedule_gtfs_dataset_key = dim_provider_gtfs_data.schedule_gtfs_dataset_key
         AND schedule_aggregation.service_date BETWEEN dim_provider_gtfs_data._valid_from_service_date AND dim_provider_gtfs_data._valid_to_service_date

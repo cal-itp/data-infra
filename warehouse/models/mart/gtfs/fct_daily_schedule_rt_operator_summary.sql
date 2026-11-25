@@ -8,18 +8,21 @@
 WITH daily_schedule AS (
     SELECT *
     FROM {{ ref('fct_daily_feed_scheduled_service_summary') }}
+    WHERE service_date >= "2026-09-01" AND service_date <= "2026-10-31"
 ),
 
 daily_rt AS (
     SELECT *
     FROM {{ ref('fct_daily_rt_service_summary') }}
+    WHERE service_date >= "2026-09-01" AND service_date <= "2026-10-31"
 ),
 
 -- these will not be present for each date,
 -- so use left join when bringing it in with daily schedule / daily RT
 daily_tu_stop_metrics AS (
     SELECT *
-    FROM {{ ref('fct_trip_updates_stop_metrics') }}
+    FROM `cal-itp-data-infra.mart_gtfs.fct_trip_updates_stop_metrics`--{{ ref('fct_trip_updates_stop_metrics') }}
+    WHERE service_date >= "2026-09-01" AND service_date <= "2026-10-31"
 ),
 
 tu_operator_aggregation AS (
@@ -63,7 +66,7 @@ daily_summary AS (
         daily_schedule.feed_key,
         COALESCE(daily_schedule.gtfs_dataset_key, daily_rt.schedule_gtfs_dataset_key) AS schedule_gtfs_dataset_key,
         COALESCE(daily_schedule.gtfs_dataset_name, daily_rt.schedule_name) AS schedule_name,
-        daily_rt.schedule_base64_url,
+        daily_schedule.base64_url AS schedule_base64_url,
         daily_schedule._feed_valid_from,
 
         ROUND(daily_schedule.ttl_service_hours, 2) AS ttl_service_hours,
