@@ -26,11 +26,20 @@ class SODAHook(BaseHook):
         )
         return [column["fieldName"] for column in response_json["columns"]]
 
-    def page(self, resource: str) -> list[dict[str, str]]:
+    def page(
+        self, 
+        resource: str,         
+        select_columns: list[str] | None = None,
+    ) -> list[dict[str, str]]:
+        params: dict[str | list[str]] = {}
+        if select_columns:
+            params["$select"] = ",".join(select_columns)
+            
         response_json = (
             self.http_hook()
             .run(
                 endpoint=f"api/v3/views/{resource}/query.json",
+                data=params,
             )
             .json()
         )
