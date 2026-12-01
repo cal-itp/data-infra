@@ -15,11 +15,19 @@ WITH rt_route_summary AS (
     -- but we want to see the quartet together
 ),
 
--- for a day, there can be several combos:
--- day1  schedule  no_tu_route_dir  yes_vp_route_dir
--- day1  schedule  yes_tu_route_dir yes_vp_route_dir
--- these will appear as different rows. for a given day, we want the
--- sums of all available tu rows and all available vp rows
+-- add this to make sure we correctly link quartets
+dim_provider_gtfs_data AS (
+    SELECT
+        schedule_gtfs_dataset_key,
+        MAX(vehicle_positions_gtfs_dataset_key) AS vp_gtfs_dataset_key,
+        MAX(trip_updates_gtfs_dataset_key) AS tu_gtfs_dataset_key,
+        _valid_from_service_date,
+        _valid_to_service_date,
+
+    FROM {{ ref('dim_provider_gtfs_data') }}
+    GROUP BY 1, 4, 5
+),
+
 tu_aggregation AS (
     SELECT
         service_date,
@@ -51,13 +59,6 @@ vp_aggregation AS (
         vp_gtfs_dataset_key,
         vp_name,
         vp_base64_url,
-        -- add this to make sure the tu belonging to quartet is linked and use in join
-        -- schedule can be linked to 2 RT feeds (Marin temporarily), and
-        -- the quartet gets scrambled. combinations will incorrectly
-        -- Marin Optibus - Equans VP - Swiftly TU
-        -- Marin Optibus - Swiftly VP - Equans TU
-
-        MAX(tu_gtfs_dataset_key) AS tu_gtfs_dataset_key,
 
         -- vehicle positions
         SUM(vp_num_distinct_updates) AS vp_num_distinct_updates,
@@ -73,13 +74,17 @@ vp_aggregation AS (
     GROUP BY 1, 2, 3, 4, 5
 ),
 
+
 schedule_aggregation AS (
     SELECT
         service_date,
         schedule_base64_url,
         schedule_name,
-        schedule_gtfs_dataset_key,
+        rt_route_summary.schedule_gtfs_dataset_key,
         feed_key,
+        dim_provider_gtfs_data.tu_gtfs_dataset_key,
+        dim_provider_gtfs_data.vp_gtfs_dataset_key,
+        MAX(dim_provider_gtfs_data._valid_from_service_date) AS _valid_from_service_date,
 
         SUM(n_trips) AS n_trips,
         COUNT(DISTINCT route_id) AS n_routes,
@@ -87,7 +92,20 @@ schedule_aggregation AS (
         LOGICAL_OR(appeared_in_tu) AS appeared_in_tu,
         LOGICAL_OR(appeared_in_vp) AS appeared_in_vp,
     FROM rt_route_summary
-    GROUP BY 1, 2, 3, 4, 5
+    INNER JOIN dim_provider_gtfs_data
+        ON rt_route_summary.schedule_gtfs_dataset_key = dim_provider_gtfs_data.schedule_gtfs_dataset_key
+        AND rt_route_summary.service_date BETWEEN dim_provider_gtfs_data._valid_from_service_date AND dim_provider_gtfs_data._valid_to_service_date
+    GROUP BY 1, 2, 3, 4, 5, 6, 7
+),
+
+schedule_aggregation_deduped AS (
+    SELECT
+        *
+    FROM schedule_aggregation
+    QUALIFY ROW_NUMBER() OVER(
+        PARTITION BY service_date, schedule_gtfs_dataset_key
+        ORDER BY DATE_DIFF(service_date, _valid_from_service_date, DAY)
+    ) = 1
 ),
 
 summarize_service AS (
@@ -124,11 +142,11 @@ summarize_service AS (
         vp.vp_extract_duration_minutes,
         vp.vp_messages_per_minute,
 
-    FROM schedule_aggregation AS schedule
+    FROM schedule_aggregation_deduped AS schedule
     LEFT JOIN tu_aggregation AS tu
-        USING (service_date, schedule_gtfs_dataset_key)
+        USING (service_date, schedule_gtfs_dataset_key, tu_gtfs_dataset_key)
     LEFT JOIN vp_aggregation AS vp
-         USING (service_date, schedule_gtfs_dataset_key, tu_gtfs_dataset_key)
+         USING (service_date, schedule_gtfs_dataset_key, vp_gtfs_dataset_key)
 )
 
 SELECT * FROM summarize_service
