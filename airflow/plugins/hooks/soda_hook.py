@@ -14,15 +14,7 @@ class SODAHook(BaseHook):
         self._method: str = method
 
     def http_hook(self) -> HttpHook:
-        return HttpHook(method=self._method, http_conn_id=self._http_conn_id)
-
-    def total_pages(self, resource: str, limit: int = 1000) -> int:
-        response_json = (
-            self.http_hook()
-            .run(endpoint=f"resource/{resource}.json", data={"$select": "count(*)"})
-            .json()
-        )
-        return ceil(int(response_json[0]["count"]) / (limit * 1.0))
+        return HttpHook(method=self._method, http_conn_id=self._http_conn_id)  
 
     def get_columns(self, resource: str) -> list[str]:
         response_json = (
@@ -34,25 +26,11 @@ class SODAHook(BaseHook):
         )
         return [column["fieldName"] for column in response_json["columns"]]
 
-    def page(
-        self,
-        resource: str,
-        page: int,
-        limit: int = 1000,
-        select_columns: list[str] | None = None,
-    ) -> list[dict[str, str]]:
-        offset = max(page - 1, 0) * limit
-        params: dict[str, int | str] = {"$limit": limit, "$offset": offset}
-
-        if select_columns:
-            params["$select"] = ",".join(select_columns)
-
+    def page(self, resource: str) -> list[dict[str, str]]:
         response_json = (
             self.http_hook()
             .run(
-                endpoint=f"resource/{resource}.json",
-                data=params,
+                endpoint=f"api/v3/views/{resource}/query.json",
             )
             .json()
         )
-        return response_json
