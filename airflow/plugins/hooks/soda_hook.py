@@ -15,12 +15,12 @@ class SODAHook(BaseHook):
 
     def http_hook(self) -> HttpHook:
         return HttpHook(method=self._method, http_conn_id=self._http_conn_id)  
-
+        
     def get_columns(self, resource: str) -> list[str]:
         response_json = (
             self.http_hook()
             .run(
-                endpoint=f"api/views/{resource}.json",
+                endpoint=f"api/v3/views/{resource}/query.json",
             )
             .json()
         )
