@@ -24,13 +24,34 @@ class SODAHook(BaseHook):
         )
         return ceil(int(response_json[0]["count"]) / (limit * 1.0))
 
-    def page(self, resource: str, page: int, limit: int = 1000) -> list[dict[str, str]]:
+    def get_columns(self, resource: str) -> list[str]:
+        response_json = (
+            self.http_hook()
+            .run(
+                endpoint=f"api/views/{resource}.json",
+            )
+            .json()
+        )
+        return [column["fieldName"] for column in response_json["columns"]]
+
+    def page(
+        self,
+        resource: str,
+        page: int,
+        limit: int = 1000,
+        select_columns: list[str] | None = None,
+    ) -> list[dict[str, str]]:
         offset = max(page - 1, 0) * limit
+        params: dict[str, int | str] = {"$limit": limit, "$offset": offset}
+
+        if select_columns:
+            params["$select"] = ",".join(select_columns)
+
         response_json = (
             self.http_hook()
             .run(
                 endpoint=f"resource/{resource}.json",
-                data={"$limit": limit, "$offset": offset},
+                data=params,
             )
             .json()
         )
