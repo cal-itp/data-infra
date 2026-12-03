@@ -71,7 +71,7 @@ class TestSODAToGCSOperator:
                 "multi_year",
                 "dt=2025-06-01",
                 "execution_ts=2025-06-01T00:00:00+00:00",
-                ".jsonl.gz",
+                "data.jsonl.gz",
             )
             in xcom_value
         )
@@ -80,7 +80,7 @@ class TestSODAToGCSOperator:
             bucket_name=os.environ.get("CALITP_BUCKET__NTD_API_DATA_PRODUCTS").replace(
                 "gs://", ""
             ),
-            object_name="operating_expenses_by_type_and_agency/multi_year/dt=2025-06-01/execution_ts=2025-06-01T00:00:00+00:00.jsonl.gz",
+            object_name="operating_expenses_by_type_and_agency/multi_year/dt=2025-06-01/execution_ts=2025-06-01T00:00:00+00:00/data.jsonl.gz",
         )
         decompressed_result = gzip.decompress(compressed_result)
         result = [json.loads(x) for x in decompressed_result.splitlines()]
