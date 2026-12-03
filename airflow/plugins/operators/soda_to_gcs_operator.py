@@ -69,8 +69,8 @@ class SODAToGCSOperator(BaseOperator):
             ]
             if not select_columns:
                 raise ValueError("No columns remaining after applying exclude_columns")
-                
-        response = self.soda_hook().page(self.resource, select_columns=select_columns,)
+
+        response = self.soda_hook().page(self.resource, select_columns=select_columns)
         data = JsonlFormatter(response).format()
         object_name = f"{self.object_path}/data.jsonl.gz"
         paths.append(os.path.join(self.bucket_name, object_name))
