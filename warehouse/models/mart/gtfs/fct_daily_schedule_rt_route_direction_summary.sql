@@ -9,7 +9,7 @@ WITH schedule_rt_trips AS (
     SELECT
         *,
         {{ generate_time_of_day_hours('time_of_day') }} AS n_hours,
-    FROM {{ ref('fct_daily_scheduled_rt_trips') }}
+    FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.fct_daily_scheduled_rt_trips2`--{{ ref('fct_daily_scheduled_rt_trips') }}
     WHERE in_rt_only IS FALSE -- remove rows in full outer join that don't have schedule
 ),
 
@@ -22,7 +22,7 @@ dim_provider_gtfs_data AS (
         _valid_from_service_date,
         _valid_to_service_date,
 
-    FROM {{ ref('dim_provider_gtfs_data') }}
+    FROM `cal-itp-data-infra.mart_transit_database.dim_provider_gtfs_data`--{{ ref('dim_provider_gtfs_data') }}
     GROUP BY 1, 4, 5
 ),
 
@@ -129,11 +129,11 @@ tu_aggregation AS (
         direction_id,
 
         -- trip updates
-        COALESCE(SUM(tu_num_distinct_extract_ts), 0) AS tu_num_distinct_updates,
+        COALESCE(SUM(tu_num_distinct_updates), 0) AS tu_num_distinct_updates,
         COUNT(*) AS n_tu_trips,
         COALESCE(SUM(tu_extract_duration_minutes), 0) AS tu_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(tu_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(tu_num_distinct_updates),
             SUM(tu_extract_duration_minutes)
         ), 2), 0) AS tu_messages_per_minute,
     FROM schedule_rt_trips
@@ -157,11 +157,11 @@ vp_aggregation AS (
         direction_id,
 
         -- vehicle positions
-        COALESCE(SUM(vp_num_distinct_extract_ts), 0) AS vp_num_distinct_updates,
+        COALESCE(SUM(vp_num_distinct_updates), 0) AS vp_num_distinct_updates,
         COUNT(*) AS n_vp_trips,
         COALESCE(SUM(vp_extract_duration_minutes), 0) AS vp_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(vp_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(vp_num_distinct_updates),
             SUM(vp_extract_duration_minutes)
         ), 2), 0) AS vp_messages_per_minute,
     FROM schedule_rt_trips
