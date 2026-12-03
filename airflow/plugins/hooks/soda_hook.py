@@ -1,5 +1,3 @@
-from math import ceil
-
 from airflow.hooks.base import BaseHook
 from airflow.providers.http.hooks.http import HttpHook
 
@@ -14,8 +12,8 @@ class SODAHook(BaseHook):
         self._method: str = method
 
     def http_hook(self) -> HttpHook:
-        return HttpHook(method=self._method, http_conn_id=self._http_conn_id)  
-        
+        return HttpHook(method=self._method, http_conn_id=self._http_conn_id)
+
     def get_columns(self, resource: str) -> list[str]:
         response_json = (
             self.http_hook()
@@ -27,14 +25,14 @@ class SODAHook(BaseHook):
         return [column["fieldName"] for column in response_json["columns"]]
 
     def page(
-        self, 
-        resource: str,         
+        self,
+        resource: str,
         select_columns: list[str] | None = None,
     ) -> list[dict[str, str]]:
         params: dict[str | list[str]] = {}
         if select_columns:
             params["$select"] = ",".join(select_columns)
-            
+
         response_json = (
             self.http_hook()
             .run(
@@ -43,3 +41,5 @@ class SODAHook(BaseHook):
             )
             .json()
         )
+
+        return response_json
