@@ -1,52 +1,32 @@
 import logging
 import os
 from datetime import datetime
+from pathlib import Path
 
 from airflow import DAG
 from airflow.configuration import conf
 from airflow.operators.python import PythonOperator
-from airflow.utils.email import send_email_smtp
 
 
-def test_email_sender():
-    sender = "donotreply+staging@notifications.dot.ca.gov"
-    config_key = "AIRFLOW__SMTP__SMTP_MAIL_FROM"
-    original_env = os.environ.get(config_key)
+def test_email_subject():
+    template_path = Path(__file__).parent / "templates" / "staging_email_subject.jinja2"
 
-    try:
-        logging.info(
-            "Original sender: %s",
-            conf.get("smtp", "smtp_mail_from"),
-        )
+    if not template_path.is_file():
+        raise FileNotFoundError(template_path)
 
-        os.environ[config_key] = sender
+    os.environ["AIRFLOW__EMAIL__SUBJECT_TEMPLATE"] = str(template_path)
 
-        effective_sender = conf.get("smtp", "smtp_mail_from")
-        logging.info("Effective sender: %s", effective_sender)
+    logging.info(
+        "Effective subject template: %s",
+        conf.get("email", "subject_template"),
+    )
 
-        if effective_sender != sender:
-            raise RuntimeError("Sender configuration override failed")
+    logging.info(
+        "Template content: %s",
+        template_path.read_text(),
+    )
 
-        send_email_smtp(
-            to="Farhad.Salemi@dot.ca.gov",
-            subject="[STAGING] ACS Sender Address Test - Attempt 3",
-            html_content=f"Testing SMTP delivery from {sender}.",
-            conn_id="smtp_acs",
-            from_email=sender,
-        )
-
-        logging.info("Test email submitted successfully.")
-
-    finally:
-        if original_env is None:
-            os.environ.pop(config_key, None)
-        else:
-            os.environ[config_key] = original_env
-
-        logging.info(
-            "Restored sender: %s",
-            conf.get("smtp", "smtp_mail_from"),
-        )
+    raise RuntimeError("Intentional failure to test staging email subject")
 
 
 with DAG(
@@ -56,11 +36,13 @@ with DAG(
     catchup=False,
     default_args={
         "retries": 0,
-        "email_on_failure": False,
+        "email": "Farhad.Salemi@dot.ca.gov",
+        "email_on_failure": True,
+        "email_on_retry": False,
     },
     tags=["test"],
 ) as dag:
     PythonOperator(
-        task_id="test_email_sender",
-        python_callable=test_email_sender,
+        task_id="test_email_subject",
+        python_callable=test_email_subject,
     )
