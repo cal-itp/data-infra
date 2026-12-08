@@ -9,7 +9,7 @@ from airflow.operators.python import PythonOperator
 
 
 def test_email_subject():
-    template_path = Path(__file__).parent / "templates" / "staging_email_subject.jinja2"
+    template_path = Path(__file__).parent / "templates" / "staging_email_subject.md"
 
     if not template_path.is_file():
         raise FileNotFoundError(template_path)
