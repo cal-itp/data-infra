@@ -10,18 +10,18 @@ from airflow.utils.email import send_email_smtp
 
 def test_email_sender():
     sender = "donotreply+staging@notifications.dot.ca.gov"
-    config_key = "AIRFLOW__EMAIL__FROM_EMAIL"
+    config_key = "AIRFLOW__SMTP__SMTP_MAIL_FROM"
     original_env = os.environ.get(config_key)
 
     try:
         logging.info(
             "Original sender: %s",
-            conf.get("email", "from_email"),
+            conf.get("smtp", "smtp_mail_from"),
         )
 
         os.environ[config_key] = sender
 
-        effective_sender = conf.get("email", "from_email")
+        effective_sender = conf.get("smtp", "smtp_mail_from")
         logging.info("Effective sender: %s", effective_sender)
 
         if effective_sender != sender:
@@ -29,7 +29,7 @@ def test_email_sender():
 
         send_email_smtp(
             to="Farhad.Salemi@dot.ca.gov",
-            subject="[STAGING] ACS Sender Address Test - Attempt 2",
+            subject="[STAGING] ACS Sender Address Test - Attempt 3",
             html_content=f"Testing SMTP delivery from {sender}.",
             conn_id="smtp_acs",
             from_email=sender,
@@ -45,7 +45,7 @@ def test_email_sender():
 
         logging.info(
             "Restored sender: %s",
-            conf.get("email", "from_email"),
+            conf.get("smtp", "smtp_mail_from"),
         )
 
 
