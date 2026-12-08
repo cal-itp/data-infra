@@ -1,5 +1,4 @@
 import logging
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -13,8 +12,6 @@ def test_email_subject():
 
     if not template_path.is_file():
         raise FileNotFoundError(template_path)
-
-    os.environ["AIRFLOW__EMAIL__SUBJECT_TEMPLATE"] = str(template_path)
 
     logging.info(
         "Effective subject template: %s",
