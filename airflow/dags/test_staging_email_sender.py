@@ -1,18 +1,52 @@
+import logging
+import os
 from datetime import datetime
 
 from airflow import DAG
+from airflow.configuration import conf
 from airflow.operators.python import PythonOperator
 from airflow.utils.email import send_email_smtp
 
 
 def test_email_sender():
-    send_email_smtp(
-        to="Farhad.Salemi@dot.ca.gov",
-        subject="[STAGING] ACS Sender Address Test",
-        html_content="Testing an alternative staging sender address.",
-        conn_id="smtp_acs",
-        from_email="donotreply+staging@notifications.dot.ca.gov",
-    )
+    sender = "donotreply+staging@notifications.dot.ca.gov"
+    config_key = "AIRFLOW__EMAIL__FROM_EMAIL"
+    original_env = os.environ.get(config_key)
+
+    try:
+        logging.info(
+            "Original sender: %s",
+            conf.get("email", "from_email"),
+        )
+
+        os.environ[config_key] = sender
+
+        effective_sender = conf.get("email", "from_email")
+        logging.info("Effective sender: %s", effective_sender)
+
+        if effective_sender != sender:
+            raise RuntimeError("Sender configuration override failed")
+
+        send_email_smtp(
+            to="Farhad.Salemi@dot.ca.gov",
+            subject="[STAGING] ACS Sender Address Test - Attempt 2",
+            html_content=f"Testing SMTP delivery from {sender}.",
+            conn_id="smtp_acs",
+            from_email=sender,
+        )
+
+        logging.info("Test email submitted successfully.")
+
+    finally:
+        if original_env is None:
+            os.environ.pop(config_key, None)
+        else:
+            os.environ[config_key] = original_env
+
+        logging.info(
+            "Restored sender: %s",
+            conf.get("email", "from_email"),
+        )
 
 
 with DAG(
