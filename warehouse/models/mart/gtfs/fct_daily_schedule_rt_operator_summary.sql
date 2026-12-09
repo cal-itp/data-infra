@@ -8,7 +8,6 @@
 WITH daily_schedule AS (
     SELECT *
     FROM {{ ref('fct_daily_feed_scheduled_service_summary') }}
-
 ),
 
 daily_rt AS (
