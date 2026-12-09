@@ -129,11 +129,11 @@ tu_aggregation AS (
         direction_id,
 
         -- trip updates
-        COALESCE(SUM(tu_num_distinct_extract_ts), 0) AS tu_num_distinct_updates,
+        COALESCE(SUM(tu_num_distinct_updates), 0) AS tu_num_distinct_updates,
         COUNT(*) AS n_tu_trips,
         COALESCE(SUM(tu_extract_duration_minutes), 0) AS tu_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(tu_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(tu_num_distinct_updates),
             SUM(tu_extract_duration_minutes)
         ), 2), 0) AS tu_messages_per_minute,
     FROM schedule_rt_trips
@@ -157,11 +157,11 @@ vp_aggregation AS (
         direction_id,
 
         -- vehicle positions
-        COALESCE(SUM(vp_num_distinct_extract_ts), 0) AS vp_num_distinct_updates,
+        COALESCE(SUM(vp_num_distinct_updates), 0) AS vp_num_distinct_updates,
         COUNT(*) AS n_vp_trips,
         COALESCE(SUM(vp_extract_duration_minutes), 0) AS vp_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(vp_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(vp_num_distinct_updates),
             SUM(vp_extract_duration_minutes)
         ), 2), 0) AS vp_messages_per_minute,
     FROM schedule_rt_trips
