@@ -24,7 +24,7 @@ dim_provider_gtfs_data AS (
         _valid_from_service_date,
         _valid_to_service_date,
 
-    FROM `cal-itp-data-infra.mart_transit_database.dim_provider_gtfs_data`--{{ ref('dim_provider_gtfs_data') }}
+    FROM {{ ref('dim_provider_gtfs_data') }}
     GROUP BY 1, 4, 5
 ),
 

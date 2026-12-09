@@ -9,7 +9,7 @@ WITH schedule_rt_trips AS (
     SELECT
         *,
         {{ generate_time_of_day_hours('time_of_day') }} AS n_hours,
-    FROM `cal-itp-data-infra-staging.tiffany_mart_gtfs.fct_daily_scheduled_rt_trips2`--{{ ref('fct_daily_scheduled_rt_trips') }}
+    FROM {{ ref('fct_daily_scheduled_rt_trips') }}
     WHERE in_rt_only IS FALSE -- remove rows in full outer join that don't have schedule
 ),
 
@@ -22,7 +22,7 @@ dim_provider_gtfs_data AS (
         _valid_from_service_date,
         _valid_to_service_date,
 
-    FROM `cal-itp-data-infra.mart_transit_database.dim_provider_gtfs_data`--{{ ref('dim_provider_gtfs_data') }}
+    FROM {{ ref('dim_provider_gtfs_data') }}
     GROUP BY 1, 4, 5
 ),
 
