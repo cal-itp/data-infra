@@ -1,5 +1,5 @@
 description: "Scrape State Highway Network from State Geoportal"
-schedule_interval: null #"0 4 1 * *" # 4am UTC first day of every month
+schedule_interval: "0 4 1 * *" # 4am UTC first day of every month
 tags:
   - geoportal
 catchup: False
@@ -10,7 +10,7 @@ default_args:
     email: "airflow-alerts-infrastructure@dot.ca.gov"
     email_on_failure: True
     email_on_retry: False
-    retries: 0
+    retries: 1
     retry_delay: !timedelta 'minutes: 2'
     concurrency: 50
     #sla: !timedelta 'hours: 2'

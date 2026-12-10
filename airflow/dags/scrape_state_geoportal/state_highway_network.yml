@@ -1,2 +1,7 @@
-operator: airflow.operators.bash.BashOperator
-bash_command: "exit 1"
+operator: operators.StateGeoportalAPIOperator
+
+root_url: 'https://caltrans-gis.dot.ca.gov/arcgis/rest/services/'
+service: "CHhighway/SHN_Postmiles"
+layer: "0"
+product: 'state_highway_network'
+resultRecordCount: 2000
