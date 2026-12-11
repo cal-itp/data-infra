@@ -50,7 +50,7 @@ def publish_tides_reference():
     reference_models = DBTManifestToModelsOperator(
         task_id="list_reference_models",
         bucket_name=os.getenv("CALITP_BUCKET__DBT_DOCS"),
-        object_name="manifest_alert_test_nonexistent.json",
+        object_name="manifest.json",
         tag="tides_reference",
     )
 
