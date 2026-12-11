@@ -41,7 +41,7 @@ with DAG(
             retries=1,
             retry_delay=timedelta(seconds=10),
             dataset_name="mart_transit_database",
-            table_name="fct_close_expired_issues_alert_test_nonexistent",
+            table_name="fct_close_expired_issues",
         )
 
         update_airtable_expiring_issues = AirtableIssuesUpdateOperator(
