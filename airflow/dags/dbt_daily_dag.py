@@ -54,6 +54,7 @@ with DAG(
         },
         default_args={
             "retries": 1,
+            "email": os.getenv("AIRFLOW_ALERTS_WAREHOUSE_EMAIL"),
         },
     )
 
@@ -72,6 +73,7 @@ with DAG(
         },
         default_args={
             "retries": 1,
+            "email": os.getenv("AIRFLOW_ALERTS_WAREHOUSE_EMAIL"),
         },
     )
 
@@ -92,6 +94,7 @@ with DAG(
         },
         default_args={
             "retries": 1,
+            "email": os.getenv("AIRFLOW_ALERTS_WAREHOUSE_EMAIL"),
         },
     )
 
@@ -111,6 +114,7 @@ with DAG(
         },
         default_args={
             "retries": 1,
+            "email": os.getenv("AIRFLOW_ALERTS_PAYMENTS_EMAIL"),
         },
     )
 
