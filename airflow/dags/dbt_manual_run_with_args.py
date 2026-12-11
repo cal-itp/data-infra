@@ -129,7 +129,7 @@ with DAG(
         ),
     },
     default_args={
-        "email": os.getenv("CALITP_NOTIFY_EMAIL"),
+        "email": os.getenv("AIRFLOW_ALERTS_WAREHOUSE_EMAIL"),
         "email_on_failure": email_on_failure(),
         "email_on_retry": False,
         "on_failure_callback": log_failure_to_slack,
