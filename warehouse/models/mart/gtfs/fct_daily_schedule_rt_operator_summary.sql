@@ -63,7 +63,7 @@ daily_summary AS (
         daily_schedule.feed_key,
         COALESCE(daily_schedule.gtfs_dataset_key, daily_rt.schedule_gtfs_dataset_key) AS schedule_gtfs_dataset_key,
         COALESCE(daily_schedule.gtfs_dataset_name, daily_rt.schedule_name) AS schedule_name,
-        daily_rt.schedule_base64_url,
+        daily_schedule.base64_url AS schedule_base64_url,
         daily_schedule._feed_valid_from,
 
         ROUND(daily_schedule.ttl_service_hours, 2) AS ttl_service_hours,

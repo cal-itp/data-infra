@@ -27,6 +27,16 @@ adjustments AS (
     FROM {{ ref('int_littlepay__unioned_micropayment_adjustments') }}
     -- we only want adjustments that were actually applied
     WHERE applied
+    -- a small number of micropayments have multiple applied adjustments (ex. a transfer discount and a fare cap)
+    -- in all observed cases the lower value adjustment was redundant, so keep only the highest value one
+    -- and prefer capping adjustments in the case of a tie
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY participant_id, micropayment_id
+        ORDER BY
+            amount DESC,
+            type IN ('{{ var("LITTLEPAY_CAPPING_ADJUSTMENT_TYPES") | join("', '") }}') DESC,
+            adjustment_id DESC
+    ) = 1
 ),
 
 products AS (
@@ -105,7 +115,7 @@ int_payments__micropayments_adjustments_refunds_joined AS (
         AND debit_micropayments.aggregation_id = aggregation_refunds.aggregation_id
     LEFT JOIN micropayments_per_aggregation
         ON debit_micropayments.participant_id = micropayments_per_aggregation.participant_id
-        AND debit_micropayments.participant_id = micropayments_per_aggregation.aggregation_id
+        AND debit_micropayments.aggregation_id = micropayments_per_aggregation.aggregation_id
 )
 
 SELECT * FROM int_payments__micropayments_adjustments_refunds_joined

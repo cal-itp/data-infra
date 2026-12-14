@@ -3,3 +3,9 @@ operator: operators.soda_to_gcs_operator.SODAToGCSOperator
 object_path: service_by_mode/multi_year/dt={{ dag_run.logical_date.date().isoformat() }}/execution_ts={{ dag_run.logical_date.isoformat() }}
 bucket_name: "{{ env_var('CALITP_BUCKET__NTD_API_DATA_PRODUCTS') }}"
 resource: 4fir-qbim
+
+# Exclude calculated columns that cause upstream division-by-zero errors (#5856).
+exclude_columns:
+  - average_revenue_speec
+  - average_passenger_trip_length
+  - passengers_per_hour

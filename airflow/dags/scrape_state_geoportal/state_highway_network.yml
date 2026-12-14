@@ -1,7 +1,7 @@
 operator: operators.StateGeoportalAPIOperator
 
 root_url: 'https://caltrans-gis.dot.ca.gov/arcgis/rest/services/'
-service: "CHhighway/SHN_Lines"
+service: "CHhighway/SHN_Postmiles"
 layer: "0"
 product: 'state_highway_network'
 resultRecordCount: 2000

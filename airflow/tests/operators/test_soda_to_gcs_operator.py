@@ -90,3 +90,36 @@ class TestSODAToGCSOperator:
             "max_city": "Seattle",
             "max_state": "WA",
         }
+
+    @pytest.mark.vcr
+    def test_execute_with_exclude_columns(
+        self,
+        operator: SODAToGCSOperator,
+        gcs_hook: GCSHook,
+    ):
+        operator.exclude_columns = ["max_city", "max_state"]
+        operator.object_path = f"{operator.object_path}/exclude_columns_test"
+
+        assert operator.bucket_name == "gs://calitp-staging-pytest"
+
+        paths = operator.execute(context={})
+
+        assert paths
+
+        compressed_result = gcs_hook.download(
+            bucket_name=operator.bucket_name.replace("gs://", ""),
+            object_name=f"{operator.object_path}/page-0001.jsonl.gz",
+        )
+
+        result = [
+            json.loads(x) for x in gzip.decompress(compressed_result).splitlines()
+        ]
+
+        assert result
+
+        for record in result:
+            assert "max_city" not in record
+            assert "max_state" not in record
+
+        assert result[0]["ntd_id"] == "00001"
+        assert "max_agency" in result[0]

@@ -108,7 +108,8 @@ models:
               arguments:
                 min_value: 0
                 inclusive: true
-                error_if: ">10"
+                # see issue #5811
+                error_if: ">30"
                 warn_if: ">0"
       - name: debit_amount
         description: '{{ doc("lp_settlement_debit_amount") }}'
@@ -339,6 +340,12 @@ models:
             expression: "refund_amount = micropayments_refund_amount"
             config:
               where: "source_table='both_refunds_and_micropayments'"
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - participant_id
+              - refund_id
+            where: 'refund_id IS NOT NULL'
     columns:
       - name: refund_id
         description: The unique identifier for each requested refund. (Only present if refund was in refunds table.)
@@ -489,7 +496,9 @@ models:
           arguments:
             expression: "micropayment_refund_amount <= charge_amount"
           config:
-            error_if: '>50'
+            # agencies often make refunds for testing that are greater than the actual payment, triggering this test
+            # this value may need to be increased in the future
+            error_if: '>100'
     columns:
       - *participant_id
       - &micropayment_id
@@ -872,6 +881,11 @@ models:
             combination_of_columns:
               - participant_id
               - settlement_id
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - _payments_key
+              - settlement_status
     columns:
       - name: settlement_id
         description: '{{ doc("lp_settlement_id") }}'

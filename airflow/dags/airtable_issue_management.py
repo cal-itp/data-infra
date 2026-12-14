@@ -23,7 +23,7 @@ with DAG(
     start_date=datetime(2026, 3, 20, tzinfo=local_tz),
     catchup=False,
     default_args={
-        "email": [os.getenv("AIRTABLE_ISSUE_MANAGEMENT_EMAIL")],
+        "email": os.getenv("AIRFLOW_ALERTS_INFRASTRUCTURE_EMAIL"),
         "email_on_failure": email_on_failure(),
         "email_on_retry": False,
         "on_failure_callback": log_failure_to_slack,
@@ -124,7 +124,7 @@ with DAG(
         task_id="send_airtable_issue_email",
         retries=1,
         retry_delay=timedelta(seconds=10),
-        to_emails=dag.default_args["email"],
+        to_emails=[os.getenv("AIRTABLE_ISSUE_MANAGEMENT_EMAIL")],
         subject="[Airflow] Airtable Issue Management",
         expiring_update_result=XComArg(update_airtable_expiring_issues),
         expiring_create_result=XComArg(create_airtable_expiring_issues),

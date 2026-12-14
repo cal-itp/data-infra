@@ -51,6 +51,7 @@ resource "google_composer_environment" "calitp-staging-composer3" {
         email-email_backend                        = "airflow.utils.email.send_email_smtp"
         email-email_conn_id                        = "smtp_acs"
         email-from_email                           = "donotreply@notifications.dot.ca.gov"
+        email-subject_template                     = "/home/airflow/gcs/dags/templates/staging_email_subject.md"
         scheduler-min_file_process_interval        = 120
         scheduler-scheduler_health_check_threshold = 120
         secrets-backend                            = "airflow.providers.google.cloud.secrets.secret_manager.CloudSecretManagerBackend"

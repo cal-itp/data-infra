@@ -129,11 +129,11 @@ tu_aggregation AS (
         direction_id,
 
         -- trip updates
-        COALESCE(SUM(tu_num_distinct_extract_ts), 0) AS tu_num_distinct_updates,
+        COALESCE(SUM(tu_num_distinct_updates), 0) AS tu_num_distinct_updates,
         COUNT(*) AS n_tu_trips,
         COALESCE(SUM(tu_extract_duration_minutes), 0) AS tu_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(tu_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(tu_num_distinct_updates),
             SUM(tu_extract_duration_minutes)
         ), 2), 0) AS tu_messages_per_minute,
     FROM schedule_rt_trips
@@ -157,11 +157,11 @@ vp_aggregation AS (
         direction_id,
 
         -- vehicle positions
-        COALESCE(SUM(vp_num_distinct_extract_ts), 0) AS vp_num_distinct_updates,
+        COALESCE(SUM(vp_num_distinct_updates), 0) AS vp_num_distinct_updates,
         COUNT(*) AS n_vp_trips,
         COALESCE(SUM(vp_extract_duration_minutes), 0) AS vp_extract_duration_minutes,
         COALESCE(ROUND(
-            SAFE_DIVIDE(SUM(vp_num_distinct_extract_ts),
+            SAFE_DIVIDE(SUM(vp_num_distinct_updates),
             SUM(vp_extract_duration_minutes)
         ), 2), 0) AS vp_messages_per_minute,
     FROM schedule_rt_trips
@@ -180,7 +180,11 @@ schedule_with_quartet AS (
         dim_provider_gtfs_data._valid_to_service_date,
 
     FROM schedule_aggregation
-    INNER JOIN common_shape USING (service_date, feed_key, route_id, direction_id)
+    INNER JOIN common_shape
+        ON schedule_aggregation.service_date = common_shape.service_date
+        AND schedule_aggregation.feed_key = common_shape.feed_key
+        AND schedule_aggregation.route_id = common_shape.route_id
+        AND COALESCE(schedule_aggregation.direction_id, -1) = COALESCE(common_shape.direction_id, -1)
     INNER JOIN dim_provider_gtfs_data
         ON schedule_aggregation.schedule_gtfs_dataset_key = dim_provider_gtfs_data.schedule_gtfs_dataset_key
         AND schedule_aggregation.service_date BETWEEN dim_provider_gtfs_data._valid_from_service_date AND dim_provider_gtfs_data._valid_to_service_date

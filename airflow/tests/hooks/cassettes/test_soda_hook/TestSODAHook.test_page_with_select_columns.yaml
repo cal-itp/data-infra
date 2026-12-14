@@ -1,0 +1,60 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.33.1
+    method: GET
+    uri: https://data.transportation.gov/resource/4fir-qbim.json?%24limit=1&%24offset=0&%24select=_5_digit_ntd_id%2Cmax_agency
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAAIuuVoo3jU/JTM8sic8rSYnPTFGyUjIAAkMlHaXcxIr4xPTUvORKoKB3Zl66gnN+
+        aV5JpY5CSlKilQKSiIJvaklRvlJtLBcA81g/1VEAAAA=
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=utf-8
+      Date:
+      - Thu, 03 Dec 2026 02:59:42 GMT
+      ETag:
+      - '"Z29sZi4yMTAzXzMwXzM2MjdISl83c2s5SWdnY1hXRHBJb1dxSG1LRXZlNA-nbxYC7qOx1nxALNrxK3cG-SGtNU--gzip--gzip"'
+      Last-Modified:
+      - Thu, 19 Nov 2026 15:50:54 GMT
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - Accept-Encoding
+      X-SODA2-Data-Out-Of-Date:
+      - 'false'
+      X-SODA2-Fields:
+      - '["_5_digit_ntd_id","max_agency"]'
+      X-SODA2-Secondary-Last-Modified:
+      - Thu, 19 Nov 2026 15:50:54 GMT
+      X-SODA2-Truth-Last-Modified:
+      - Thu, 19 Nov 2026 15:50:54 GMT
+      X-SODA2-Types:
+      - '["text","text"]'
+      X-Socrata-Region:
+      - aws-us-east-1-fedramp-prod
+      X-Socrata-RequestId:
+      - 0da7a31a8c3cf30145ed4e946e82b14a
+    status:
+      code: 200
+      message: OK
+version: 1
