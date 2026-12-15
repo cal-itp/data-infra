@@ -29,3 +29,13 @@ models:
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_voms
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_vrh
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_vrm
+  - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode
+    description: >
+      NTD service data and operating expenses time series from the DOT API,
+      aggregated across state NTD IDs by agency, report year, mode,
+      and type of service.
+    columns:
+      - name: key
+        data_tests:
+          - unique
+          - not_null
