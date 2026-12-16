@@ -10229,7 +10229,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Wed, 16 Dec 2026 20:29:15 GMT
+      - Wed, 16 Dec 2026 22:12:12 GMT
       ETag:
       - W/"ubtm1pvs3F3opLBBkFdSLfiVYydrfrL9qpKp5h0lqHU--gzip"
       Last-Modified:
@@ -10251,7 +10251,7 @@ interactions:
       X-Socrata-Region:
       - aws-us-east-1-fedramp-prod
       X-Socrata-RequestId:
-      - b919eb98b7134e3d71d85678de8a9aac
+      - 3a952a1890a573175d5f6c277dc89200
       x-soda2-cached:
       - 'true'
       x-soda2-data-out-of-date:
