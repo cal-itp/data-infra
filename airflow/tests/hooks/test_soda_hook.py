@@ -10,7 +10,7 @@ class TestSODAHook:
     @pytest.mark.vcr()
     def test_page(self, hook: SODAHook):
         result = hook.page(resource="i4ua-cjx4")
-        assert len(result) == 1
+        assert len(result) == 8891
         assert result[0] == result[0] | {
             "max_agency": "King County, dba: King County Metro",
             "max_city": "Seattle",
