@@ -120,7 +120,11 @@ resource "google_compute_security_policy" "metabase-staging" {
     description = "Per-IP login rate limit (10/min then 10-min ban)"
     match {
       expr {
-        expression = "request.path.startsWith('/api/session') && request.method == 'POST' && !inIpRange(origin.ip, '149.136.0.0/16')"
+        # password-check is excluded: the new-password form calls it on every
+        # keystroke (~5 per field), which used up the budget before the reset
+        # was submitted (#5920). It only scores password strength, and rule
+        # 9100 still throttles it.
+        expression = "request.path.startsWith('/api/session') && request.path != '/api/session/password-check' && request.method == 'POST' && !inIpRange(origin.ip, '149.136.0.0/16')"
       }
     }
     rate_limit_options {
