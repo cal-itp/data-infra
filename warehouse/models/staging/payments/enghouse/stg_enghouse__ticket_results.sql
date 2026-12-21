@@ -9,6 +9,7 @@ clean_columns AS (
         {{ trim_make_empty_string_null('ticket_id') }} AS ticket_id,
         {{ trim_make_empty_string_null('station_name') }} AS station_name,
         ROUND(SAFE_CAST(amount AS NUMERIC) / 100.0, 2) AS amount,
+        ROUND(SAFE_CAST(nominal_amount AS NUMERIC) / 100.0, 2) AS nominal_amount,
         {{ trim_make_empty_string_null('clearing_id') }} AS clearing_id,
         {{ trim_make_empty_string_null('reason') }} AS reason,
         {{ trim_make_empty_string_null('tap_id') }} AS tap_id,
@@ -23,7 +24,7 @@ clean_columns AS (
         dt,
         SAFE_CAST(_line_number AS INT64) AS _line_number,
         {{ dbt_utils.generate_surrogate_key(['id', 'operator_id']) }} AS _payments_key,
-        {{ dbt_utils.generate_surrogate_key(['operator_id', 'id', 'ticket_id', 'station_name', 'amount', 'clearing_id',
+        {{ dbt_utils.generate_surrogate_key(['operator_id', 'id', 'ticket_id', 'station_name', 'amount', 'nominal_amount', 'clearing_id',
             'reason', 'tap_id', 'ticket_type', 'created_dttm', 'line', 'start_station', 'end_station', 'start_dttm',
             'end_dttm', 'ticket_code']) }} AS _content_hash
     FROM source
@@ -49,6 +50,7 @@ stg_enghouse__ticket_results AS (
         ticket_id,
         station_name,
         amount,
+        nominal_amount,
         clearing_id,
         reason,
         tap_id,

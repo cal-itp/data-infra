@@ -175,6 +175,14 @@ models:
         description: Zone in which the ticket was created.
       - name: amount
         description: Fare amount (converted from cents at source).
+      - name: nominal_amount
+        description: |
+          Nominal fare amount (converted from cents at source). Only published by Enghouse in files
+          delivered on or after 2026-12-01; null for earlier deliveries.
+        data_tests:
+          - not_null:
+              config:
+                where: "dt >= '2026-12-01'"
       - name: clearing_id
         description: Identifier of the clearing in which this ticket was calculated. Not relevant.
       - name: reason

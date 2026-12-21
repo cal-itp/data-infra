@@ -76,6 +76,7 @@ join_orgs AS (
         ticket_results.ticket_id,
         ticket_results.station_name,
         ticket_results.amount,
+        ticket_results.nominal_amount,
         ticket_results.clearing_id,
         ticket_results.reason,
         ticket_results.tap_id,
