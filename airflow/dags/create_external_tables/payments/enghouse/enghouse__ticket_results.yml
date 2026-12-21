@@ -18,6 +18,8 @@ schema_fields:
     type: STRING
   - name: amount
     type: STRING
+  - name: nominal_amount
+    type: STRING
   - name: clearing_id
     type: STRING
   - name: operator_id
