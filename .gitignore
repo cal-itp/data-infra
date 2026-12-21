@@ -150,3 +150,6 @@ dmypy.json
 
 # Local Netlify folder
 .netlify
+
+# Local dbt folder
+.dbt

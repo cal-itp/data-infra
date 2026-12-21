@@ -24,6 +24,19 @@
           unset PYTHONPATH
           exec ${pkgs.uv}/bin/uv "$@"
         '';
+        # utility to allow easy login to google cloud
+        glogin = pkgs.writeShellScriptBin "glogin" ''
+            gcloud auth application-default login --login-config=/workspaces/data-infra/iac/login.json
+        '';
+        warehousePath = "/workspaces/data-infra/warehouse";
+        # utility to set up a dbt profile
+        setup-dbt = pkgs.writeShellScriptBin "setup-dbt" ''
+          uv run --directory ${warehousePath} dbt init
+          uv run --directory ${warehousePath} dbt deps
+          uv run --directory ${warehousePath} dbt debug
+          echo "Set up dev profile. If you received a connection error, run glogin, then try again."
+          echo "You will need to manually copy dev targets from ${warehousePath}/profile.yml."
+        '';
       in
       {
         devShells.default = pkgs.mkShell {
@@ -42,6 +55,8 @@
             black
             pre-commit
             nixfmt
+            setup-dbt
+            glogin
 
             # System / Ops Utilities
             google-cloud-sdk
@@ -54,7 +69,12 @@
             curl
             openssh
           ];
+
+          DBT_PROFILES_DIR = "/workspaces/data-infra/.dbt";
         };
+        shellHook = ''
+          uv run pre-commit install
+        '';
       }
     );
 }
