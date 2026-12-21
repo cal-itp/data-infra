@@ -17,6 +17,13 @@ are already configured/installed.
 
 ### Clone and install the warehouse project
 
+If you are using the devcontainer, you can skip steps 2-8 by running the following:
+
+```bash
+glogin
+setup-dbt
+```
+
 1. [Clone](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
    the `data-infra` repo via `git clone git@github.com:cal-itp/data-infra.git` if you haven't already. Use [SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account), not HTTPS. If you haven't made a folder/directory for your git repos yet, you can create one with `mkdir git` (within your home directory, usually).
 
@@ -37,8 +44,10 @@ are already configured/installed.
 5. Set up your DBT profiles directory:
 
    1. If you are using JupyterHub, it should already be set to `/home/jovyan/.dbt/`.
+   
+   2. If you are using the devcontainer, it should already be set to `/workspaces/data-infra/.dbt`. This keeps your profile in the repository, so it will not be reset if the container is rebuilt.
 
-   2. On your local machine, you will need to modify your respective shell's RC (e.g. `.zshrc`, `.bashrc`) file to export `DBT_PROFILES_DIR` to something like `~/.dbt/`.
+   3. On your local machine, you will need to modify your respective shell's RC (e.g. `.zshrc`, `.bashrc`) file to export `DBT_PROFILES_DIR` to something like `~/.dbt/`.
 
    You can check with `echo $DBT_PROFILES_DIR` to make sure it's set correctly.
 
