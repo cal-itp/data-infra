@@ -72,6 +72,9 @@
 
           DBT_PROFILES_DIR = "/workspaces/data-infra/.dbt";
         };
+        shellHook = ''
+          uv run pre-commit install
+        '';
       }
     );
 }
