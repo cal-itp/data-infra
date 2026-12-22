@@ -289,6 +289,8 @@ models:
         description: '{{ doc("eh_num_ticket_results") }}'
       - name: total_fare_amount
         description: '{{ doc("eh_total_fare_amount") }}'
+      - name: total_fare_nominal_amount_dollars
+        description: '{{ doc("eh_total_fare_nominal_amount") }}'
       - name: latest_ticket_result_update_timestamp
         description: '{{ doc("eh_latest_ticket_result_update_timestamp") }}'
 

@@ -15,6 +15,7 @@ ticket_results AS (
         tap_id,
         id,
         amount,
+        nominal_amount,
         -- created_dttm is when Enghouse created the ticket result, not the ride time
         -- switch to using start_dttm if we have confident it is strictly ordered
         -- due to bad time zone handling from EH we don't have that right now
@@ -34,6 +35,7 @@ int_payments__taps_to_aggregations_enghouse AS (
         ANY_VALUE(taps.token) AS token,
         COUNT(ticket_results.id) AS num_ticket_results,
         SUM(ticket_results.amount) AS total_fare_amount,
+        SUM(ticket_results.nominal_amount) AS total_nominal_amount,
         MAX(ticket_results.ticket_result_update_timestamp) AS latest_ticket_result_update_timestamp
     FROM taps
     LEFT JOIN ticket_results
@@ -52,5 +54,6 @@ SELECT
     token,
     num_ticket_results,
     total_fare_amount,
+    total_nominal_amount,
     latest_ticket_result_update_timestamp
 FROM int_payments__taps_to_aggregations_enghouse

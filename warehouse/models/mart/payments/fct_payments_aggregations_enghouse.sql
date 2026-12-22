@@ -27,6 +27,7 @@ taps_to_aggregations AS (
         masked_pan,
         num_ticket_results,
         total_fare_amount,
+        total_nominal_amount,
         latest_ticket_result_update_timestamp
     FROM {{ ref('int_payments__taps_to_aggregations_enghouse') }}
 ),
@@ -109,6 +110,7 @@ join_all AS (
         taps_to_aggregations.masked_pan,
         taps_to_aggregations.num_ticket_results,
         taps_to_aggregations.total_fare_amount,
+        taps_to_aggregations.total_nominal_amount,
         taps_to_aggregations.latest_ticket_result_update_timestamp,
 
         settlements_to_aggregations.payment_reference IS NOT NULL AS has_settlement,
