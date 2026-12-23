@@ -29,3 +29,4 @@ models:
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_voms
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_vrh
   - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode_vrm
+  - name: int_ntd__service_data_and_operating_expenses_time_series_by_mode
