@@ -64,6 +64,20 @@ class TestSODAToGCSOperator:
         task = test_dag.get_task("soda_to_gcs")
         task_instance = TaskInstance(task, execution_date=execution_date)
         xcom_value = task_instance.xcom_pull()
+
+        total_pages = operator.soda_hook().total_pages(operator.resource)
+
+        expected_paths = [
+            os.path.join(
+                operator.bucket_name,
+                operator.object_path,
+                f"page-{page:04}.jsonl.gz",
+            )
+            for page in range(1, total_pages + 1)
+        ]
+
+        assert xcom_value == expected_paths
+
         assert (
             os.path.join(
                 os.environ.get("CALITP_BUCKET__NTD_API_DATA_PRODUCTS"),
