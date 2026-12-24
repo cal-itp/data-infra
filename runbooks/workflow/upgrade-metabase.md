@@ -95,7 +95,7 @@ with no pull request and no record in git.
 Edit the `FROM` line in [`services/metabase/Dockerfile`](../../services/metabase/Dockerfile):
 
 ```dockerfile
-FROM metabase/metabase:v0.58.24
+FROM metabase/metabase:v0.58.48
 ```
 
 Open a pull request. On the PR the `Metabase Docker image` workflow
