@@ -146,6 +146,7 @@ module "lb-http" {
   ssl                             = true
   managed_ssl_certificate_domains = [local.domain]
   https_redirect                  = true
+  ssl_policy                      = google_compute_ssl_policy.metabase-staging.self_link
 
   address        = google_compute_global_address.metabase-staging.address
   create_address = false
