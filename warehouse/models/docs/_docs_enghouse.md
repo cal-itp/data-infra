@@ -303,6 +303,10 @@ Number of ticket results associated with the taps in this pay window.
 Sum of fare amounts across all ticket results for this pay window.
 {% enddocs %}
 
+{% docs eh_total_fare_nominal_amount %}
+Sum of fare nominal amounts (before transfers, caps, and Benefits) across all ticket results for this pay window. Null for aggregations opened before 2026-12-01.
+{% enddocs %}
+
 {% docs eh_elavon_purch_id %}
 Elavon purchase ID matched to this pay window via `payment_reference`. NULL if no Elavon match found.
 {% enddocs %}

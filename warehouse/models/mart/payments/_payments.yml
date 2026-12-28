@@ -856,6 +856,9 @@ models:
         description: Zone in which the ticket was created.
       - name: amount
         description: Fare amount (converted from cents at source).
+      - name: nominal_amount
+        description: |
+          Fare amount before capping, transfers, and Cal-ITP Benefits (converted from cents at source). Only available for trips on or after 2026-12-01.
       - name: clearing_id
         description: Identifier of the clearing in which this ticket was calculated. Not relevant.
       - name: reason
