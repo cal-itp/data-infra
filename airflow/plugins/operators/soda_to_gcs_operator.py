@@ -70,7 +70,7 @@ class SODAToGCSOperator(BaseOperator):
             if not select_columns:
                 raise ValueError("No columns remaining after applying exclude_columns")
 
-        for page in range(1, self.soda_hook().total_pages(self.resource)):
+        for page in range(1, self.soda_hook().total_pages(self.resource) + 1):
             response = self.soda_hook().page(
                 self.resource,
                 page=page,
