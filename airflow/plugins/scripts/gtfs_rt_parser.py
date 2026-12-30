@@ -5,6 +5,7 @@ Parses binary RT feeds and writes them back to GCS as gzipped newline-delimited 
 import base64
 import copy
 import datetime
+import errno
 import gzip
 import hashlib
 import json
@@ -14,7 +15,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import traceback
 from collections import defaultdict
 from enum import Enum
 from functools import lru_cache
@@ -528,10 +528,10 @@ class FeedStorage:
                     )
                 )
             except (TypeError, KeyError):
-                logging.exception(f"metadata missing on {bucket}/{file.name}")
+                logging.warning("Missing feed metadata")
                 blobs_with_missing_metadata.append(file)
             except ValidationError:
-                logging.exception(f"invalid metadata found on {bucket}/{file.name}")
+                logging.warning("Invalid feed metadata")
                 blobs_with_invalid_metadata.append(file)
 
         return parsed, blobs_with_missing_metadata, blobs_with_invalid_metadata
@@ -724,7 +724,7 @@ class ParseProcessor:
         )
 
         written = 0
-        gzip_fname = str(tmp_dir + self.aggregation.unique_filename)
+        gzip_fname = os.path.join(tmp_dir, self.aggregation.unique_filename)
 
         # ParseFromString() seems to not release memory well, so manually handle
         # writing to the gzip and cleaning up after ourselves
@@ -738,42 +738,29 @@ class ParseProcessor:
                         os.path.join(dst_path_rt, extract.timestamped_filename), "rb"
                     ) as f:
                         feed.ParseFromString(f.read())
+                    # Proto2 can decode messages with missing required fields.
+                    if not feed.IsInitialized():
+                        raise DecodeError("Missing required GTFS-RT fields")
                     parsed = json_format.MessageToDict(feed)
-                except DecodeError as e:
+                except DecodeError:
                     if self.verbose:
                         typer.secho(
-                            f'DecodeError: "{str(e)}" thrown when decoding {str(extract.path)}',
+                            f"Skipping invalid GTFS-RT message for {self.aggregation.name_hash} at {extract.ts}",
                             fg=typer.colors.YELLOW,
+                            err=True,
                         )
                     outcomes.append(
                         RTFileProcessingOutcome(
                             step=RTProcessingStep.parse,
                             success=False,
-                            exception=e,
-                            extract=extract,
-                        )
-                    )
-                    continue
-
-                if not parsed:
-                    msg = f"WARNING: no parsed dictionary found in {str(extract.path)}"
-                    if self.verbose:
-                        typer.secho(
-                            msg,
-                            fg=typer.colors.YELLOW,
-                        )
-                    outcomes.append(
-                        RTFileProcessingOutcome(
-                            step=RTProcessingStep.parse,
-                            success=False,
-                            exception=ValueError(msg),
+                            exception=DecodeError("Invalid GTFS-RT message"),
                             extract=extract,
                         )
                     )
                     continue
 
                 if "entity" not in parsed:
-                    msg = f"WARNING: no parsed entity found in {str(extract.path)}"
+                    msg = f"WARNING: no parsed entity found for {self.aggregation.name_hash} at {extract.ts}"
                     if self.verbose:
                         typer.secho(
                             msg,
@@ -822,12 +809,12 @@ class ParseProcessor:
 
         if written:
             typer.secho(
-                f"writing {written} lines to {self.aggregation.path}",
+                f"writing {written} lines for {self.aggregation.name_hash}",
             )
             fs.put(gzip_fname, self.aggregation.path)
         else:
             typer.secho(
-                f"WARNING: no records at all for {self.aggregation.path}",
+                f"WARNING: no records at all for {self.aggregation.name_hash}",
                 fg=typer.colors.YELLOW,
             )
 
@@ -840,7 +827,9 @@ def parse_and_validate(
     aggregation: RTHourlyAggregation,
     verbose: bool = False,
 ) -> List[RTFileProcessingOutcome]:
-    with tempfile.TemporaryDirectory() as tmp_dir:
+    directory = tempfile.TemporaryDirectory()
+    try:
+        tmp_dir = directory.name
         if (
             aggregation.step != RTProcessingStep.validate
             and aggregation.step != RTProcessingStep.parse
@@ -852,6 +841,14 @@ def parse_and_validate(
 
         if aggregation.step == RTProcessingStep.parse:
             return ParseProcessor(aggregation, verbose).process(tmp_dir)
+    finally:
+        try:
+            directory.cleanup()
+        except OSError as exc:
+            if exc.errno != errno.ENOTEMPTY:
+                raise
+            # A late download can create a file during the first cleanup.
+            directory.cleanup()
 
 
 def make_dict_bq_safe(d: Dict[str, Any]) -> Dict[str, Any]:
@@ -881,8 +878,8 @@ def main(
 ):
     hourly_feed_files = FeedStorage(feed_type).get_hour(hour=hour, base64_url=base64url)
     if not hourly_feed_files.valid():
-        typer.secho(f"missing: {hourly_feed_files.files_missing_metadata}")
-        typer.secho(f"invalid: {hourly_feed_files.files_invalid_metadata}")
+        typer.secho(f"missing: {len(hourly_feed_files.files_missing_metadata)}")
+        typer.secho(f"invalid: {len(hourly_feed_files.files_invalid_metadata)}")
         error_count = hourly_feed_files.total() - len(hourly_feed_files.files)
         raise RuntimeError(
             f"too many files have missing/invalid metadata; {error_count} of {hourly_feed_files.total()}"  # noqa: E702
@@ -899,7 +896,7 @@ def main(
 
     if base64url:
         typer.secho(
-            f"url filter applied, only processing {base64url} ({base64.urlsafe_b64decode(base64url)})",
+            "url filter applied",
             fg=typer.colors.YELLOW,
         )
 
@@ -934,11 +931,11 @@ def main(
             raise
         except Exception as e:
             typer.secho(
-                f"WARNING: exception {type(e)} {str(e)} bubbled up to top for {aggregation.path}\n{traceback.format_exc()}",
+                f"WARNING: {type(e).__name__} for {aggregation.name_hash}",
                 err=True,
                 fg=typer.colors.RED,
             )
-            exceptions.append((e, aggregation.path, traceback.format_exc()))
+            exceptions.append((type(e).__name__, aggregation.name_hash))
 
     if aggregations_to_process:
         result = GTFSRTJobResult(
@@ -949,8 +946,14 @@ def main(
             feed_type=feed_type,
             outcomes=outcomes,
         )
+        # Parse filenames include the reversible base64-encoded feed URL.
+        destination = (
+            f"{result.bucket}/{result.table}"
+            if step == RTProcessingStep.parse
+            else result.path
+        )
         typer.secho(
-            f"saving {len(result.outcomes)} outcomes to {result.path}",
+            f"saving {len(result.outcomes)} outcomes to {destination}",
             fg=typer.colors.GREEN,
         )
         # TODO: I dislike having to exclude the records here

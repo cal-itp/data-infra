@@ -28,7 +28,7 @@ class TestGtfsRtParser:
         )
         assert result.exit_code == 0
         assert "0 vehicle_positions files in 0 aggregations to process" in result.stdout
-        assert f"url filter applied, only processing {base64url}" in result.stdout
+        assert "url filter applied" in result.stdout
         assert "outcomes" not in result.stdout
 
     def test_no_vehicle_positions_for_url(self, runner):
@@ -47,7 +47,7 @@ class TestGtfsRtParser:
             "found 0 vehicle_positions files in 0 aggregations to process"
             in result.stdout
         )
-        assert "url filter applied, only processing nope" in result.stdout
+        assert "url filter applied" in result.stdout
         assert "outcomes" not in result.stdout
 
     def test_trip_updates(self, runner):
@@ -65,14 +65,11 @@ class TestGtfsRtParser:
             ],
         )
         assert result.exit_code == 0
-        assert (
-            "calitp-staging-pytest-parsed/trip_updates_outcomes/dt=2024-10-22/hour=2024-10-22T18:00:00+00:00/trip_updates_aHR0cHM6Ly9hcGkuNTExLm9yZy90cmFuc2l0L3RyaXB1cGRhdGVzP2FnZW5jeT1TQQ==.jsonl"
-            in result.stdout
-        )
+        assert "calitp-staging-pytest-parsed/trip_updates_outcomes" in result.stdout
         assert (
             "found 180 trip_updates files in 1 aggregations to process" in result.stdout
         )
-        assert f"url filter applied, only processing {base64url}" in result.stdout
+        assert "url filter applied" in result.stdout
         assert "writing 660 lines" in result.stdout
         assert "calitp-staging-pytest-parsed" in result.stdout
         assert "saving 180 outcomes" in result.stdout
@@ -96,12 +93,9 @@ class TestGtfsRtParser:
             "found 180 service_alerts files in 1 aggregations to process"
             in result.stdout
         )
-        assert f"url filter applied, only processing {base64url}" in result.stdout
+        assert "url filter applied" in result.stdout
         assert "writing 153 lines" in result.stdout
-        assert (
-            "calitp-staging-pytest-parsed/service_alerts_outcomes/dt=2024-10-22/hour=2024-10-22T18:00:00+00:00/service_alerts_aHR0cHM6Ly9hcGkuNTExLm9yZy90cmFuc2l0L3NlcnZpY2VhbGVydHM_YWdlbmN5PUFN.jsonl"
-            in result.stdout
-        )
+        assert "calitp-staging-pytest-parsed/service_alerts_outcomes" in result.stdout
         assert "saving 180 outcomes" in result.stdout
 
     def test_validation(self, runner):
@@ -152,7 +146,7 @@ class TestGtfsRtParser:
             "found 180 vehicle_positions files in 1 aggregations to process"
             in result.stdout
         )
-        assert f"url filter applied, only processing {base64url}" in result.stdout
+        assert "url filter applied" in result.stdout
         assert "no schedule data found" in result.stdout
         assert "no recent schedule data found" in result.stdout
         assert (
