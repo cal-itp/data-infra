@@ -2,7 +2,7 @@ resource "google_cloud_run_v2_service" "metabase" {
   name                 = "metabase"
   location             = "us-west2"
   deletion_protection  = false
-  ingress              = "INGRESS_TRAFFIC_ALL"
+  ingress              = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
   invoker_iam_disabled = true
 
   traffic {
