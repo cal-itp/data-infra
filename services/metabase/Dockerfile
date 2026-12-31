@@ -1,4 +1,4 @@
-FROM metabase/metabase:v0.58.28
+FROM metabase/metabase:v0.58.48
 
 RUN apk update && apk add --no-cache socat
 
